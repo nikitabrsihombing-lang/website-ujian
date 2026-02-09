@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Teknik Komputer dan Jaringan</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1, h2 { text-align: center; color: #333; }
+        form { display: flex; flex-direction: column; gap: 10px; }
+        input, select { padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 10px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #218838; }
+        .timer { font-size: 24px; color: red; text-align: center; margin: 20px 0; }
+        .question { margin-bottom: 20px; }
+        .options { display: flex; flex-direction: column; gap: 5px; }
+        .options label { cursor: pointer; }
+        .score { font-size: 20px; text-align: center; margin-top: 20px; }
+        .review { margin-top: 20px; }
+        .review-item { margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        .correct { color: green; font-weight: bold; }
+        .incorrect { color: red; font-weight: bold; }
+        img { display: block; margin: 0 auto 20px; max-width: 200px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="logo tkj.png" alt="Logo Ujian TKJ">
+        <h1>Selamat Datang di Ujian Teknik Komputer dan Jaringan</h1>
+        
+        <!-- Form Input Awal -->
+        <div id="form-section">
+            <h2>Masukkan Data Anda</h2>
+            <form id="user-form">
+                <input type="text" id="nama" placeholder="Nama Lengkap" required>
+                <input type="text" id="kelas" placeholder="Kelas (contoh: 10A)" required>
+                <input type="text" id="pelajaran" placeholder="Pelajaran (Teknik Komputer dan Jaringan)" required>
+                <input type="text" id="nis" placeholder="NIS (Nomor Induk Siswa)" required>
+                <button type="submit">Mulai Ujian</button>
+            </form>
+        </div>
+        
+        <!-- Halaman Ujian -->
+        <div id="exam-section" class="hidden">
+            <h2>Ujian Dimulai</h2>
+            <img src="logo ilustrasi.png" alt="Ilustrasi Ujian TKJ">
+            <div class="timer" id="timer">Waktu Tersisa: 01:30:00</div>
+            <div id="questions"></div>
+            <button id="submit-btn">Selesai Ujian</button>
+        </div>
+        
+        <!-- Halaman Skor -->
+        <div id="score-section" class="hidden">
+            <h2>Hasil Ujian</h2>
+            <div class="score" id="score-display"></div>
+            <div class="review" id="review-display"></div>
+            <button onclick="location.reload()">Ulangi Ujian</button>
+        </div>
+    </div>
+
+    <script>
+        // Data soal TKJ (35 soal contoh; ganti sesuai kebutuhan)
+        const questions = [
+            { q: "Apa singkatan dari CPU?", options: ["A. Central Processing Unit", "B. Computer Personal Unit", "C. Central Power Unit", "D. Computer Processing Unit"], answer: "A" },
+            { q: "Apa fungsi utama RAM?", options: ["A. Menyimpan data permanen", "B. Memproses data", "C. Menyimpan data sementara", "D. Menampilkan gambar"], answer: "C" },
+            { q: "Apa itu IP Address?", options: ["A. Alamat email", "B. Alamat fisik komputer", "C. Alamat logis di jaringan", "D. Nama domain"], answer: "C" },
+            { q: "Protokol apa yang digunakan untuk mengirim email?", options: ["A. HTTP", "B. FTP", "C. SMTP", "D. DNS"], answer: "C" },
+            { q: "Apa singkatan dari LAN?", options: ["A. Local Area Network", "B. Large Area Network", "C. Long Area Network", "D. Local Access Network"], answer: "A" },
+            { q: "Komponen hardware apa yang bertugas sebagai otak komputer?", options: ["A. Hard Disk", "B. Monitor", "C. CPU", "D. Keyboard"], answer: "C" },
+            { q: "Apa itu firewall?", options: ["A. Perangkat lunak antivirus", "B. Sistem keamanan jaringan", "C. Browser web", "D. Sistem operasi"], answer: "B" },
+            { q: "Apa fungsi router?", options: ["A. Menyimpan data", "B. Mengarahkan lalu lintas data", "C. Memproses gambar", "D. Menampilkan teks"], answer: "B" },
+            { q: "Apa itu software?", options: ["A. Perangkat keras", "B. Program komputer", "C. Kabel jaringan", "D. Monitor"], answer: "B" },
+            { q: "Apa singkatan dari WWW?", options: ["A. World Wide Web", "B. Wide Web World", "C. Web World Wide", "D. World Web Wide"], answer: "A" },
+            { q: "Apa itu virus komputer?", options: ["A. Program berguna", "B. Program berbahaya", "C. Sistem operasi", "D. Browser"], answer: "B" },
+            { q: "Apa fungsi modem?", options: ["A. Mengubah sinyal analog ke digital", "B. Menyimpan file", "C. Menampilkan video", "D. Memproses teks"], answer: "A" },
+            { q: "Apa itu HTML?", options: ["A. Bahasa pemrograman", "B. Bahasa markup untuk web", "C. Sistem database", "D. Protokol jaringan"], answer: "B" },
+            { q: "Apa singkatan dari USB?", options: ["A. Universal Serial Bus", "B. United Serial Bus", "C. Universal System Bus", "D. United System Bus"], answer: "A" },
+            { q: "Apa itu cloud computing?", options: ["A. Komputer di langit", "B. Penyimpanan data online", "C. Kabel listrik", "D. Monitor besar"], answer: "B" },
+            { q: "Apa fungsi hard disk?", options: ["A. Memproses data", "B. Menyimpan data permanen", "C. Menampilkan gambar", "D. Mengirim data"], answer: "B" },
+            { q: "Apa itu Wi-Fi?", options: ["A. Kabel jaringan", "B. Teknologi nirkabel", "C. Sistem operasi", "D. Browser web"], answer: "B" },
+            { q: "Apa singkatan dari OS?", options: ["A. Operating System", "B. Open System", "C. Online System", "D. Optical System"], answer: "A" },
+            { q: "Apa itu phishing?", options: ["A. Teknik keamanan", "B. Serangan penipuan online", "C. Program antivirus", "D. Browser"], answer: "B" },
+            { q: "Apa fungsi keyboard?", options: ["A. Menyimpan data", "B. Memasukkan data teks", "C. Menampilkan gambar", "D. Mengirim email"], answer: "B" },
+            { q: "Apa itu server?", options: ["A. Komputer pribadi", "B. Komputer yang melayani jaringan", "C. Monitor", "D. Keyboard"], answer: "B" },
+            { q: "Apa singkatan dari VPN?", options: ["A. Virtual Private Network", "B. Virtual Public Network", "C. Visible Private Network", "D. Virtual Personal Network"], answer: "A" },
+            { q: "Apa itu malware?", options: ["A. Software berguna", "B. Software berbahaya", "C. Sistem operasi", "D. Browser"], answer: "B" },
+            { q: "Apa fungsi mouse?", options: ["A. Mengetik teks", "B. Mengontrol kursor", "C. Menyimpan file", "D. Mengirim data"], answer: "B" },
+            { q: "Apa itu domain?", options: ["A. Alamat IP", "B. Nama situs web", "C. Kabel jaringan", "D. Sistem operasi"], answer: "B" },
+            { q: "Apa singkatan dari HTTP?", options: ["A. HyperText Transfer Protocol", "B. High Transfer Text Protocol", "C. Hyper Transfer Text Protocol", "D. HyperText Transport Protocol"], answer: "A" },
+            { q: "Apa itu backup?", options: ["A. Menghapus data", "B. Menyalin data untuk keamanan", "C. Memproses data", "D. Menampilkan data"], answer: "B" },
+            { q: "Apa fungsi printer?", options: ["A. Menyimpan data", "B. Mencetak dokumen", "C. Mengirim email", "D. Memproses gambar"], answer: "B" },
+            { q: "Apa itu bandwidth?", options: ["A. Kecepatan internet", "B. Ukuran monitor", "C. Kapasitas hard disk", "D. Jumlah RAM"], answer: "A" },
+            { q: "Apa singkatan dari BIOS?", options: ["A. Basic Input Output System", "B. Basic Internet Output System", "C. Basic Input Operating System", "D. Basic Output Input System"], answer: "A" },
+            { q: "Apa itu encryption?", options: ["A. Menghapus data", "B. Mengamankan data", "C. Menampilkan data", "D. Mengirim data"], answer: "B" },
+            { q: "Apa fungsi scanner?", options: ["A. Mencetak dokumen", "B. Memindai dokumen", "C. Menyimpan file", "D. Mengirim email"], answer: "B" },
+            { q: "Apa itu intranet?", options: ["A. Jaringan global", "B. Jaringan internal perusahaan", "C. Internet pribadi", "D. Sistem operasi"], answer: "B" },
+            { q: "Apa singkatan dari URL?", options: ["A. Uniform Resource Locator", "B. Universal Resource Locator", "C. Uniform Resource Link", "D. Universal Resource Link"], answer: "A" },
+            { q: "Apa itu cookie?", options: ["A. File data di browser", "B. Virus komputer", "C. Sistem operasi", "D. Kabel jaringan"], answer: "A" }
+        ];
+
+        let timeLeft = 90 * 60; // 90 menit dalam detik
+        let timerInterval;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        // Form submit
+        document.getElementById('user-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nama = document.getElementById('nama').value;
+            const kelas = document.getElementById('kelas').value;
+            const pelajaran = document.getElementById('pelajaran').value;
+            const nis = document.getElementById('nis').value;
+            alert(`Data Anda: Nama: ${nama}, Kelas: ${kelas}, Pelajaran: ${pelajaran}, NIS: ${nis}. Ujian dimulai!`);
+            document.getElementById('form-section').classList.add('hidden');
+            document.getElementById('exam-section').classList.remove('hidden');
+            startTimer();
+            loadQuestions();
+        });
+
+        // Timer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const hours = Math.floor(timeLeft / 3600);
+                const minutes = Math.floor((timeLeft % 3600) / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timer').textContent = `Waktu Tersisa: ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam();
+                }
+            }, 1000);
+        }
+
+        // Load soal
+        function loadQuestions() {
+            const questionsDiv = document.getElementById('questions');
+            questions.forEach((q, index) => {
+                const div = document.createElement('div');
+                div.className = 'question';
+                div.innerHTML = `<p><strong>Soal ${index + 1}:</strong> ${q.q}</p>
+                    <div class="options">
+                        ${q.options.map((opt, i) => `<label><input type="radio" name="q${index}" value="${opt[0]}"> ${opt}</label>`).join('')}
+                    </div>`;
+                questionsDiv.appendChild(div);
+            });
+        }
+
+        // Submit ujian
+        document.getElementById('submit-btn').addEventListener('click', submitExam);
+
+        function submitExam() {
+            clearInterval(timerInterval);
+            // Ambil jawaban
+            questions.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                userAnswers[index] = selected ? selected.value : null;
+            });
+            // Hitung skor
+            let score = 0;
+            questions.forEach((q, index) => {
+                if (userAnswers[index] === q.answer) score++;
+            });
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('score-display').textContent = `Skor Anda: ${score}/${questions.length} (${percentage}%)`;
+            
+            // Tampilkan review jawaban
+            const reviewDiv = document.getElementById('review-display');
+            reviewDiv.innerHTML = '<h3>Review Jawaban:</h3>';
+            questions.forEach((q, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === q.answer;
+                const div = document.createElement('div');
+                div.className = 'review-item';
+                div.innerHTML = `
+                    <p><strong>Soal ${index + 1}:</strong> ${q.q}</p>
+                    <p>Jawaban Anda: <span class="${isCorrect ? 'correct' : 'incorrect'}">${userAnswer || 'Tidak dijawab'}</span></p>
+                    <p>Jawaban Benar: <span class="correct">${q.answer}. ${q.options.find(opt => opt.startsWith(q.answer)).substring(3)}</span></p>
+                `;
+                reviewDiv.appendChild(div);
+            });
+            
+            document.getElementById('exam-section').classList.add('hidden');
+            document.getElementById('score-section').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
